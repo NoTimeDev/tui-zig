@@ -4,7 +4,7 @@ const root = @import("../root.zig");
 const Buffer = root.Buffer;
 const termy = root.termy;
 
-
+/// A widget that renders borders, and fills an area with a colour
 pub const Block = struct {
     pub const BorderStyle = struct {
         // Horizontal + Vertical
@@ -17,6 +17,7 @@ pub const Block = struct {
         blc: u21,
         brc: u21,
 
+        /// A plain border style
         pub const Plain: BorderStyle = .{
             .tab = '─',
             .lar = '│',
@@ -27,6 +28,7 @@ pub const Block = struct {
             .brc = '┘',
         };
 
+        /// A border with rounded corners
         pub const Rounded: BorderStyle = .{
             .tab = '─',
             .lar = '│',
@@ -37,6 +39,7 @@ pub const Block = struct {
             .brc = '╯',
         };
 
+        /// Ascii border style
         pub const Ascii: BorderStyle = .{
             .tab = '-',
             .lar = '|',
@@ -48,6 +51,7 @@ pub const Block = struct {
         };
     };
 
+    /// Decides what parts of the border should be rendered
     pub const BorderPositions = packed struct(u8) {
         Top: bool = false,
         Bottom: bool = false,
@@ -62,13 +66,14 @@ pub const Block = struct {
             .Right = true,
         };
     };
-   
+
     style: BorderStyle,
     positions: BorderPositions,
     fg: termy.Style.Color,
     bg: termy.Style.Color,
 
-    pub inline fn init(style: BorderStyle, positions: BorderPositions, fg: termy.Style.Color, bg: termy.Style.Color) Block{
+    /// Creates a new `Block` structure
+    pub inline fn init(style: BorderStyle, positions: BorderPositions, fg: termy.Style.Color, bg: termy.Style.Color) Block {
         return .{
             .style = style,
             .positions = positions,

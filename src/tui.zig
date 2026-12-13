@@ -1,15 +1,16 @@
 const r = @import("root.zig");
 const std = @import("std");
-const termy = r.termy; 
+const termy = r.termy;
 const unicode = r.unicode;
 const Rect = r.Rect;
 const Buffer = r.Buffer;
 const Cell = r.Cell;
 const Modifier = r.Modifier;
 
+/// Represents a terminal user interface instance.
 pub const Tui = struct {
     tty: *termy.Tty,
-    
+
     input: termy.Input,
     cursor: termy.Cursor,
     style: termy.Style,
@@ -20,7 +21,8 @@ pub const Tui = struct {
     buffers: [2]Buffer,
     curbuffer: u1 = 0,
 
-    pub fn init(io: std.Io, out: std.Io.File, in: std.Io.File, buffer: []u8, allocator: std.mem.Allocator) !Tui{
+    /// Creates a new `Tui` structure.
+    pub fn init(io: std.Io, out: std.Io.File, in: std.Io.File, buffer: []u8, allocator: std.mem.Allocator) !Tui {
         const tty = try allocator.create(termy.Tty);
         tty.* = .init(io, out, buffer, in);
 
@@ -48,6 +50,7 @@ pub const Tui = struct {
         };
     }
 
+    /// Deinits a `Tui` structure
     pub fn deinit(self: *Tui) void {
         self.buffers[0].deinit();
         self.buffers[1].deinit();
@@ -55,6 +58,7 @@ pub const Tui = struct {
         self.allocator.destroy(self.tty);
     }
 
+    /// Resizes the `Tui`
     pub fn resize(self: *Tui, size: Rect) !void {
         self.size = size;
         try self.buffers[0].resize(size);
@@ -129,6 +133,7 @@ pub const Tui = struct {
         }
     }
 
+    /// Draws all changes to the screen
     pub fn draw(self: *Tui) !void {
         const cur = &self.buffers[self.curbuffer];
         var diffs = try cur.diffs(self.allocator, &self.buffers[~self.curbuffer]);
@@ -177,6 +182,9 @@ pub const Tui = struct {
         self.buffers[self.curbuffer].clear();
     }
 
+    /// Renders a wiget to a buffer.
+    ///
+    /// Widget will not appear in terminal until `Tui.draw` is called.
     pub fn render(self: *Tui, widget: anytype, area: Rect) !void {
         try widget.render(self.allocator, &self.buffers[self.curbuffer], area);
     }

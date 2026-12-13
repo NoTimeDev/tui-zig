@@ -18,36 +18,36 @@ pub fn main(init: std.process.Init) !void {
     try tui.cursor.hide();
     defer tui.cursor.show() catch {};
 
-    //Flush all options 
+    //Flush all options
     try tui.tty.writer().flush();
 
     var list: tui_zig.widget.List = .init(&.{
-        "Item 1", 
-        "Item 2", 
-        "Item 3", 
-        "Item 4", 
-        "Item 5", 
-        "Item 6", 
-        "Item 7", 
-        "Item 8", 
-        "Item 9", 
-        "Item 10", 
+        "Item 1",
+        "Item 2",
+        "Item 3",
+        "Item 4",
+        "Item 5",
+        "Item 6",
+        "Item 7",
+        "Item 8",
+        "Item 9",
+        "Item 10",
     }, .Black, .White, ">");
 
     while (true) {
-        if(try tui.input.poll(.fromMilliseconds(10))){
+        if (try tui.input.poll(.fromMilliseconds(10))) {
             const ev = try tui.input.read();
             switch (ev) {
-                .Key => |k|{
+                .Key => |k| {
                     switch (k.code) {
                         .Up => list.selectPrev(),
                         .Down => list.selectNext(),
                         .Esc => break,
-                        else => {}
+                        else => {},
                     }
-                    if(k.code == .Esc) break;
+                    if (k.code == .Esc) break;
                 },
-                .Resize => |size|{
+                .Resize => |size| {
                     try tui.resize(.{
                         .height = size.rows,
                         .width = size.columns,
@@ -55,7 +55,7 @@ pub fn main(init: std.process.Init) !void {
                         .y = 0,
                     });
                 },
-                else => {}
+                else => {},
             }
         }
         var size = tui.size;

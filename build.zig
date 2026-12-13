@@ -52,10 +52,7 @@ pub fn build(b: *std.Build) void {
 
     const example_step = b.step("example", "Build and run all example programs");
     const example_build_step = b.step("build_example", "Build all example programs");
-    for ([_][]const u8{
-        "examples/hello.zig",
-        "examples/list.zig"
-    }) |path| {
+    for ([_][]const u8{ "examples/hello.zig", "examples/list.zig", "examples/gauge.zig", "examples/custom.zig" }) |path| {
         const name = std.fs.path.stem(path);
 
         if (selected_example) |selected| {

@@ -8,7 +8,11 @@ const Color = termy.Style.Color;
 
 const unicode = root.unicode;
 
+/// A simple widget used to render stylized text
+///
+/// This should be used for a single line
 pub const Text = struct {
+    /// Defines the style of a range in the text
     pub const Span = struct {
         start: u16,
         end: u16,
@@ -21,7 +25,8 @@ pub const Text = struct {
     spans: ?[]const Span = null,
     text: []const u8,
 
-    pub inline fn init(text: []const u8, spans: ?[]const Span) Text{
+    /// Creates a new `Text` structure
+    pub inline fn init(text: []const u8, spans: ?[]const Span) Text {
         return .{
             .spans = spans,
             .text = text,
