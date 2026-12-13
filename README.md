@@ -3,7 +3,7 @@
 A cross-platform TUI library written in Zig, built on top of [termy-zig](https://github.com/NoTimeDev/termy-zig), with support for both Windows and Linux.
 
 Originally developed as part of [Leek](https://github.com/NoTimeDev/Leek), tui-zig was inspired by [tui-rs](https://github.com/fdehau/tui-rs) and has since been extracted into its own independent library.
-
+[Docs](https://notimedev.github.io/tui-zig/)
 ## Installation
 
 Requires **Zig 0.17**.
