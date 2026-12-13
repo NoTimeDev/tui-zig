@@ -1,69 +1,65 @@
-const termy = @import("root.zig").termy;
-const stdx = @import("root.zig").stdx;
+const r = @import("root.zig");
 const std = @import("std");
-const buffer = @import("buffer.zig");
-
-pub const Rect = @import("root.zig").Rect;
-pub const Modifier = buffer.Modifier;
+const termy = r.termy; 
+const unicode = r.unicode;
+const Rect = r.Rect;
+const Buffer = r.Buffer;
+const Cell = r.Cell;
+const Modifier = r.Modifier;
 
 pub const Tui = struct {
     tty: *termy.Tty,
+    
+    input: termy.Input,
     cursor: termy.Cursor,
     style: termy.Style,
     terminal: termy.Terminal,
+
     allocator: std.mem.Allocator,
     size: Rect,
-    buffer: [2]buffer.Buffer,
+    buffers: [2]Buffer,
     curbuffer: u1 = 0,
 
-    pub fn init(tty: *termy.Tty, allocator: std.mem.Allocator) !Tui {
+    pub fn init(io: std.Io, out: std.Io.File, in: std.Io.File, buffer: []u8, allocator: std.mem.Allocator) !Tui{
+        const tty = try allocator.create(termy.Tty);
+        tty.* = .init(io, out, buffer, in);
+
         var terminal: termy.Terminal = .init(tty);
+        const ws = try terminal.windowSize();
 
-        stdx.err = "Failed to set up tui";
-        const eh = termy.Terminal.Enhancements;
-        try terminal.enableCp();
-        try terminal.enableEnhancements(eh.DISAMBIGUATE_ESCAPE_CODES | eh.REPORT_ALL_KEYS_AS_ESCAPE_CODES | eh.REPORT_ALTERNATE_KEYS);
-        try terminal.enableFocusChange();
-        try terminal.enterAlternateScreen();
-        try terminal.enableMouseCapture();
-        try terminal.enableRawMode();
-        try terminal.disableLineWrap();
-        try tty.writer().flush();
-        stdx.err = null;
-
-        const ws = terminal.windowSize() catch |err| {
-            stdx.err = "Failed to get window size";
-            return err;
+        const size: Rect = .{
+            .x = 0,
+            .y = 0,
+            .width = ws.columns,
+            .height = ws.rows,
         };
-        const size: Rect = .{ .x = 0, .y = 0, .width = ws.columns, .height = ws.rows };
-        return .{ .tty = tty, .cursor = .init(tty), .style = .init(tty), .terminal = terminal, .allocator = allocator, .size = size, .buffer = .{
-            try buffer.Buffer.init(allocator, size),
-            try buffer.Buffer.init(allocator, size),
-        } };
+        return .{
+            .tty = tty,
+            .input = .init(tty),
+            .cursor = .init(tty),
+            .style = .init(tty),
+            .terminal = terminal,
+            .allocator = allocator,
+            .size = size,
+            .buffers = .{
+                try Buffer.init(allocator, size),
+                try Buffer.init(allocator, size),
+            },
+        };
     }
 
     pub fn deinit(self: *Tui) void {
-        self.buffer[0].deinit();
-        self.buffer[1].deinit();
-
-        self.terminal.enableLineWrap() catch {};
-        self.terminal.disableRawMode() catch {};
-        self.terminal.disablesMouseCapture() catch {};
-        self.terminal.leaveAlternateScreen() catch {};
-        self.terminal.disablesFocusChange() catch {};
-        self.terminal.disableEnhancements() catch {};
-        self.terminal.restoreCp() catch {};
+        self.buffers[0].deinit();
+        self.buffers[1].deinit();
         self.tty.writer().flush() catch {};
+        self.allocator.destroy(self.tty);
     }
 
     pub fn resize(self: *Tui, size: Rect) !void {
         self.size = size;
-        try self.buffer[0].resize(size);
-        try self.buffer[1].resize(size);
-        self.terminal.clear(.All) catch |err| {
-            stdx.err = "Failed to resize 'Tui'";
-            return err;
-        };
+        try self.buffers[0].resize(size);
+        try self.buffers[1].resize(size);
+        try self.terminal.clear(.All);
     }
 
     fn diff_mod(self: *Tui, cur: Modifier, prev: Modifier) !void {
@@ -134,11 +130,10 @@ pub const Tui = struct {
     }
 
     pub fn draw(self: *Tui) !void {
-        const cur = &self.buffer[self.curbuffer];
-        var diffs = try cur.diffs(self.allocator, &self.buffer[~self.curbuffer]);
+        const cur = &self.buffers[self.curbuffer];
+        var diffs = try cur.diffs(self.allocator, &self.buffers[~self.curbuffer]);
         const writer = self.tty.writer();
 
-        stdx.err = "Failed to draw contents";
         var fg: termy.Style.Color = .Reset;
         var bg: termy.Style.Color = .Reset;
         var uc: termy.Style.Color = .Reset;
@@ -176,14 +171,13 @@ pub const Tui = struct {
         try self.diff_mod(.{}, mod);
 
         try writer.flush();
-        stdx.err = null;
 
         diffs.deinit(self.allocator);
         self.curbuffer = ~self.curbuffer;
-        self.buffer[self.curbuffer].clear();
+        self.buffers[self.curbuffer].clear();
     }
 
     pub fn render(self: *Tui, widget: anytype, area: Rect) !void {
-        try widget.render(self.allocator, &self.buffer[self.curbuffer], area);
+        try widget.render(self.allocator, &self.buffers[self.curbuffer], area);
     }
 };

@@ -1,8 +1,9 @@
-const termy = @import("root.zig").termy;
-const root = @import("root.zig");
 const std = @import("std");
-const stdx = @import("root.zig").stdx;
-const width = stdx.unicode.width;
+const root = @import("root.zig");
+
+const termy = root.termy;
+const unicode = root.unicode;
+const width = unicode.width;
 
 pub const Modifier = packed struct(u16) {
     Bold: bool = false,
@@ -149,7 +150,6 @@ pub const Buffer = struct {
     pub fn init(allocator: std.mem.Allocator, size: root.Rect) !Buffer {
         var cells: std.ArrayList(Cell) = .empty;
         cells.appendNTimes(allocator, .empty(), size.width * size.height) catch |err| {
-            stdx.err = "Failed to init buffer";
             return err;
         };
         return .{
@@ -170,7 +170,6 @@ pub const Buffer = struct {
     /// Resizes the buffer
     pub fn resize(self: *Buffer, size: root.Rect) !void {
         const area = size.width * size.height;
-        stdx.err = "Failed to resize internal buffer";
         if (self.cells.items.len > area) {
             for (self.cells.items[area..]) |*cell| {
                 cell.deinit(self.allocator);
@@ -180,7 +179,6 @@ pub const Buffer = struct {
             try self.cells.appendNTimes(self.allocator, .empty(), area - self.cells.items.len);
         }
         self.size = size;
-        stdx.err = null;
         self.clear();
     }
 
@@ -207,27 +205,22 @@ pub const Buffer = struct {
             const cur = &self.cells.items[idx];
             const prev = &other.cells.items[idx];
 
-            stdx.err = "Failed to get grapheme size";
             const cs = cur.symbol.slice();
 
             const cw = cur.width;
             const pw = prev.width;
-            stdx.err = null;
 
             const is_continuation = continuation > 0;
             const changed = !cur.eq(prev);
             if (changed or invalidate > 0) {
                 const x = idx % self.size.width;
                 const y = idx / self.size.width;
-                difs.append(allocator, .{
+                try difs.append(allocator, .{
                     .x = @intCast(x + 1),
                     .y = @intCast(y + 1),
                     .continuation = is_continuation,
                     .cell = cur,
-                }) catch |err| {
-                    stdx.err = "Failed to diff";
-                    return err;
-                };
+                });
             }
             if (continuation > 0) {
                 continuation -= 1;

@@ -1,7 +1,7 @@
 .{
-    .name = .leek,
+    .name = .tui_zig,
     .version = "0.0.0",
-    .fingerprint = 0xdc42b95ea1f5350b,
+    .fingerprint = 0xe767746f5c97b874,
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .termy = .{

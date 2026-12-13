@@ -1,71 +1,81 @@
-pub const root = @import("../root.zig");
-pub const Buffer = @import("../buffer.zig").Buffer;
-pub const termy = root.termy;
-pub const stdx = root.stdx;
 const std = @import("std");
+const root = @import("../root.zig");
 
-pub const BorderStyle = struct {
-    // Horizontal + Vertical
-    tab: u21,
-    lar: u21,
+const Buffer = root.Buffer;
+const termy = root.termy;
 
-    // Top-left, Top-right, Bottom-left, Bottom-right
-    tlc: u21,
-    trc: u21,
-    blc: u21,
-    brc: u21,
-
-    pub const Plain: BorderStyle = .{
-        .tab = '─',
-        .lar = '│',
-
-        .tlc = '┌',
-        .trc = '┐',
-        .blc = '└',
-        .brc = '┘',
-    };
-
-    pub const Rounded: BorderStyle = .{
-        .tab = '─',
-        .lar = '│',
-
-        .tlc = '╭',
-        .trc = '╮',
-        .blc = '╰',
-        .brc = '╯',
-    };
-
-    pub const Ascii: BorderStyle = .{
-        .tab = '-',
-        .lar = '|',
-
-        .tlc = '+',
-        .trc = '+',
-        .blc = '+',
-        .brc = '+',
-    };
-};
-
-pub const BorderPositions = packed struct(u8) {
-    Top: bool = false,
-    Bottom: bool = false,
-    Left: bool = false,
-    Right: bool = false,
-    _: u4 = 0,
-
-    pub const ALL: BorderPositions = .{
-        .Top = true,
-        .Bottom = true,
-        .Left = true,
-        .Right = true,
-    };
-};
 
 pub const Block = struct {
-    style: BorderStyle = .Plain,
-    positions: BorderPositions = .{},
-    fg: termy.Style.Color = .Reset,
-    bg: termy.Style.Color = .Reset,
+    pub const BorderStyle = struct {
+        // Horizontal + Vertical
+        tab: u21,
+        lar: u21,
+
+        // Top-left, Top-right, Bottom-left, Bottom-right
+        tlc: u21,
+        trc: u21,
+        blc: u21,
+        brc: u21,
+
+        pub const Plain: BorderStyle = .{
+            .tab = '─',
+            .lar = '│',
+
+            .tlc = '┌',
+            .trc = '┐',
+            .blc = '└',
+            .brc = '┘',
+        };
+
+        pub const Rounded: BorderStyle = .{
+            .tab = '─',
+            .lar = '│',
+
+            .tlc = '╭',
+            .trc = '╮',
+            .blc = '╰',
+            .brc = '╯',
+        };
+
+        pub const Ascii: BorderStyle = .{
+            .tab = '-',
+            .lar = '|',
+
+            .tlc = '+',
+            .trc = '+',
+            .blc = '+',
+            .brc = '+',
+        };
+    };
+
+    pub const BorderPositions = packed struct(u8) {
+        Top: bool = false,
+        Bottom: bool = false,
+        Left: bool = false,
+        Right: bool = false,
+        _: u4 = 0,
+
+        pub const ALL: BorderPositions = .{
+            .Top = true,
+            .Bottom = true,
+            .Left = true,
+            .Right = true,
+        };
+    };
+   
+    style: BorderStyle,
+    positions: BorderPositions,
+    fg: termy.Style.Color,
+    bg: termy.Style.Color,
+
+    pub inline fn init(style: BorderStyle, positions: BorderPositions, fg: termy.Style.Color, bg: termy.Style.Color) Block{
+        return .{
+            .style = style,
+            .positions = positions,
+            .fg = fg,
+            .bg = bg,
+        };
+    }
 
     /// Returns the inner rect of a block
     pub fn inner(self: *const Block, area: root.Rect) root.Rect {

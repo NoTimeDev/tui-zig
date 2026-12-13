@@ -31,7 +31,7 @@ pub fn graphemeWidth(grapheme: []const u8, comptime cjk: bool) !u2 {
 
 /// Detects the width of a codepoint
 /// Stuff like delete and non printable characters are zero
-/// Techincally characters can be 3 cells but it is not allowed by this function
+/// Technically characters can be 3 cells but it is not allowed by this function
 ///
 /// Note: It is always better to use `graphemeWidth` unless you NEED the width of a codepoint
 pub fn codePointWidth(cp: u21, comptime cjk: bool) u2 {
